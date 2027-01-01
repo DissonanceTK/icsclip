@@ -344,6 +344,8 @@ def main():
                              'events each (default 250); Google Calendar silently skips many events '
                              'when too many are imported at once.')
     args = parser.parse_args()
+    if args.cancel_chunk < 1:
+        parser.error('--cancel-chunk must be a positive integer')
     global LOCAL_TZ
     try:
         LOCAL_TZ = ZoneInfo(args.timezone)
