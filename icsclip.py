@@ -446,9 +446,9 @@ def main():
             if recurring:
                 kept_series.add(str(ev['UID']))
                 recurring_kept += 1
-                kept_series_events.append(ev)
+                kept_series_events.append((ev, norm_title(ev)))
             else:
-                kept_singles.append(ev)
+                kept_singles.append((ev, norm_title(ev)))
                 seen_singles.add((norm_title(ev), *event_times(ev)))
             scrub_event(ev, is_me, args.title, stats, bump)
 
@@ -475,12 +475,12 @@ def main():
     # 5) The organizer moved one occurrence of an infrequent series by sending a separate single
     #    event, but the original occurrence is still in the export: skip the original
     moved_notes = []
-    for series in kept_series_events:
+    for series, series_title in kept_series_events:
         uid = str(series['UID'])
         overridden = {to_datetime(o['RECURRENCE-ID']) for o in overrides
                       if str(o['UID']) == uid and o in cal.subcomponents}
-        for single in kept_singles:
-            if norm_title(single) != norm_title(series):
+        for single, single_title in kept_singles:
+            if single_title != series_title:
                 continue
             occurrence = moved_occurrence(series, event_times(single)[0], overridden)
             if occurrence:
